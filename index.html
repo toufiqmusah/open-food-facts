@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Open Food Facts & Obesity Analysis</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            color: #24292e;
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 0 20px;
+            background-color: #fff;
+        }
+        h1, h2 {
+            line-height: 1.2;
+            border-bottom: 1px solid #eaecef;
+            padding-bottom: 0.3em;
+        }
+        h1 {
+            font-size: 2.2em;
+            text-align: center;
+            border-bottom: none;
+        }
+        .authors {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+            color: #586069;
+        }
+        .links {
+            text-align: center;
+            margin-bottom: 40px;
+            font-size: 1.1em;
+        }
+        .links a {
+            margin: 0 15px;
+            font-weight: 600;
+            text-decoration: none;
+            color: #0366d6;
+        }
+        .links a:hover {
+            text-decoration: underline;
+        }
+        .figure {
+            text-align: center;
+            margin: 30px 0;
+        }
+        .figure img {
+            max-width: 100%;
+            height: auto;
+            border: 1px solid #dfe2e5;
+            border-radius: 3px;
+        }
+        .figure figcaption {
+            margin-top: 8px;
+            font-style: italic;
+            color: #586069;
+            font-size: 0.95em;
+        }
+        .predictor {
+            background-color: #f6f8fa;
+            border-radius: 6px;
+            padding: 20px;
+            margin: 30px 0;
+        }
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.9em;
+            color: #586069;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #d1d5da;
+            border-radius: 3px;
+            font-size: 14px;
+        }
+        button {
+            background-color: #0366d6;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 3px;
+            font-size: 14px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        button:hover {
+            background-color: #0256c7;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background: white;
+            border: 1px solid #d1d5da;
+            border-radius: 3px;
+        }
+        .result h3 {
+            margin-top: 0;
+            font-size: 1.1em;
+        }
+        .grade-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 3px;
+            font-weight: 600;
+            font-size: 1.1em;
+            margin: 5px 0;
+        }
+        .grade-a { background: #038141; color: white; }
+        .grade-b { background: #85BB2F; color: white; }
+        .grade-c { background: #FECB02; color: #333; }
+        .grade-d { background: #EE8100; color: white; }
+        .grade-e { background: #E63E11; color: white; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #dfe2e5;
+        }
+        th {
+            background-color: #f6f8fa;
+            font-weight: 600;
+        }
+        .plot-container {
+            margin: 30px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Open Food Facts & Global Obesity Analysis</h1>
+
+    <p class="authors">Your Name</p>
+
+    <div class="links">
+        <a href="https://colab.research.google.com/your-notebook" target="_blank">[ Notebook ]</a>
+        <a href="https://github.com/your-repo" target="_blank">[ Code ]</a>
+        <a href="https://world.openfoodfacts.org/" target="_blank">[ Dataset ]</a>
+    </div>
+
+    <h2>Abstract</h2>
+    <p>
+        This project investigates the relationship between food nutritional content and global obesity trends using the Open Food Facts database and WHO obesity statistics. By analyzing over 350,000 food products and obesity data from 195 countries spanning 1975-2016, we aim to understand how food composition relates to nutritional quality scores and potentially influences obesity rates.
+    </p>
+    <p>
+        Our analysis employs Principal Component Analysis (PCA) for dimensionality reduction and implements both regression and classification models to predict nutritional scores and grades. The study reveals that Random Forest models significantly outperform linear approaches, achieving an R² of 0.96 for nutritional score prediction and 83% accuracy for grade classification. Key findings indicate that saturated fat, sugars, and sodium are the most influential factors in determining nutritional quality, with clear patterns emerging across different food categories and geographic regions.
+    </p>
+
+    <h2>Key Visualizations</h2>
+
+    <div class="figure">
+        <div id="nutritionPlot" class="plot-container"></div>
+        <figcaption>Distribution of Nutri-Score grades across 254,856 products.</figcaption>
+    </div>
+
+    <div class="figure">
+        <div id="obesityPlot" class="plot-container"></div>
+        <figcaption>Global obesity trends from 2012-2017 showing steady increase.</figcaption>
+    </div>
+
+    <div class="figure">
+        <iframe src="obesity_choropleth.html" width="100%" height="650" style="border:1px solid #dfe2e5; border-radius:3px;"></iframe>
+        <figcaption>Interactive world map: Average obesity rates by country (1975-2016). Use the slider to explore changes over time.</figcaption>
+    </div>
+
+    <div class="figure">
+        <div id="performancePlot" class="plot-container"></div>
+        <figcaption>Model performance comparison: Random Forest substantially outperforms linear methods.</figcaption>
+    </div>
+
+    <h2>Interactive Predictor</h2>
+    <p>Enter nutritional values (per 100g) to predict the nutritional score and grade using the trained linear regression model. (<strong>NB:</strong> These are the worst models ever (kidding), but easiest to deploy using its coefficients as multipliers):</p>
+    
+    <div class="predictor">
+        <div class="input-grid">
+            <div class="input-group">
+                <label for="energy">Energy (kJ)</label>
+                <input type="number" id="energy" placeholder="e.g., 1500" step="0.1">
+            </div>
+            <div class="input-group">
+                <label for="fat">Fat (g)</label>
+                <input type="number" id="fat" placeholder="e.g., 15" step="0.1">
+            </div>
+            <div class="input-group">
+                <label for="saturated">Saturated Fat (g)</label>
+                <input type="number" id="saturated" placeholder="e.g., 5" step="0.1">
+            </div>
+            <div class="input-group">
+                <label for="carbs">Carbohydrates (g)</label>
+                <input type="number" id="carbs" placeholder="e.g., 50" step="0.1">
+            </div>
+            <div class="input-group">
+                <label for="sugars">Sugars (g)</label>
+                <input type="number" id="sugars" placeholder="e.g., 10" step="0.1">
+            </div>
+            <div class="input-group">
+                <label for="fiber">Fiber (g)</label>
+                <input type="number" id="fiber" placeholder="e.g., 3" step="0.1">
+            </div>
+            <div class="input-group">
+                <label for="protein">Protein (g)</label>
+                <input type="number" id="protein" placeholder="e.g., 8" step="0.1">
+            </div>
+            <div class="input-group">
+                <label for="salt">Salt (g)</label>
+                <input type="number" id="salt" placeholder="e.g., 1" step="0.1">
+            </div>
+            <div class="input-group">
+                <label for="sodium">Sodium (g)</label>
+                <input type="number" id="sodium" placeholder="e.g., 0.4" step="0.01">
+            </div>
+            <div class="input-group">
+                <label for="additives">Additives</label>
+                <input type="number" id="additives" placeholder="e.g., 2" step="1">
+            </div>
+        </div>
+        
+        <button onclick="predict()">Predict Nutritional Quality</button>
+        
+        <div id="results" style="display:none;" class="result">
+            <h3>Prediction Results</h3>
+            <div id="scoreResult"></div>
+            <div id="gradeResult"></div>
+        </div>
+    </div>
+
+    <h2>Model Performance</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Model</th>
+                <th>Task</th>
+                <th>Metric</th>
+                <th>Performance</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Linear Regression</td>
+                <td>Regression</td>
+                <td>R²</td>
+                <td>0.60</td>
+            </tr>
+            <tr>
+                <td>Random Forest</td>
+                <td>Regression</td>
+                <td>R²</td>
+                <td><strong>0.96</strong></td>
+            </tr>
+            <tr>
+                <td>Logistic Regression</td>
+                <td>Classification</td>
+                <td>Accuracy</td>
+                <td>58%</td>
+            </tr>
+            <tr>
+                <td>Random Forest</td>
+                <td>Classification</td>
+                <td>Accuracy</td>
+                <td><strong>83%</strong></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <script>
+        const linearModel = {
+            intercept: 8.96,
+            coefficients: {
+                'additives_n': 1.338667,
+                'calcium_100g': -0.040087,
+                'carbohydrates_100g': -1.182858,
+                'cholesterol_100g': 0.037721,
+                'energy_100g': 2.954840,
+                'fat_100g': 1.023229,
+                'fiber_100g': -1.472494,
+                'proteins_100g': 1.073744,
+                'salt_100g': -204.645412,
+                'saturated-fat_100g': 2.952797,
+                'sodium_100g': 206.490844,
+                'sugars_100g': 3.892862,
+                'trans-fat_100g': 0.156944,
+                'vitamin-a_100g': 0.000146,
+                'vitamin-c_100g': -0.017633
+            },
+            scaler: {
+                mean: {
+                    'additives_n': 2.44, 'calcium_100g': 0.0897, 'carbohydrates_100g': 31.96,
+                    'cholesterol_100g': 0.0203, 'energy_100g': 1254.34, 'fat_100g': 12.27,
+                    'fiber_100g': 2.72, 'proteins_100g': 8.02, 'salt_100g': 0.87,
+                    'saturated-fat_100g': 4.37, 'sodium_100g': 0.34, 'sugars_100g': 15.67,
+                    'trans-fat_100g': 0.0038, 'vitamin-a_100g': 0.000094, 'vitamin-c_100g': 0.0054
+                },
+                std: {
+                    'additives_n': 2.81, 'calcium_100g': 0.159, 'carbohydrates_100g': 28.06,
+                    'cholesterol_100g': 0.0564, 'energy_100g': 804.45, 'fat_100g': 15.41,
+                    'fiber_100g': 3.51, 'proteins_100g': 11.47, 'salt_100g': 1.39,
+                    'saturated-fat_100g': 7.56, 'sodium_100g': 0.55, 'sugars_100g': 20.81,
+                    'trans-fat_100g': 0.0169, 'vitamin-a_100g': 0.000254, 'vitamin-c_100g': 0.0209
+                }
+            }
+        };
+
+        function predict() {
+            const inputs = {
+                'energy_100g': parseFloat(document.getElementById('energy').value) || 0,
+                'fat_100g': parseFloat(document.getElementById('fat').value) || 0,
+                'saturated-fat_100g': parseFloat(document.getElementById('saturated').value) || 0,
+                'carbohydrates_100g': parseFloat(document.getElementById('carbs').value) || 0,
+                'sugars_100g': parseFloat(document.getElementById('sugars').value) || 0,
+                'fiber_100g': parseFloat(document.getElementById('fiber').value) || 0,
+                'proteins_100g': parseFloat(document.getElementById('protein').value) || 0,
+                'salt_100g': parseFloat(document.getElementById('salt').value) || 0,
+                'sodium_100g': parseFloat(document.getElementById('sodium').value) || 0,
+                'additives_n': parseFloat(document.getElementById('additives').value) || 0,
+                'calcium_100g': 0,
+                'cholesterol_100g': 0,
+                'trans-fat_100g': 0,
+                'vitamin-a_100g': 0,
+                'vitamin-c_100g': 0
+            };
+
+            const scaledInputs = {};
+            for (let key in inputs) {
+                scaledInputs[key] = (inputs[key] - linearModel.scaler.mean[key]) / linearModel.scaler.std[key];
+            }
+
+            let score = linearModel.intercept;
+            for (let key in linearModel.coefficients) {
+                score += linearModel.coefficients[key] * scaledInputs[key];
+            }
+
+            let grade, gradeClass;
+            if (score <= -1) {
+                grade = 'A'; gradeClass = 'grade-a';
+            } else if (score <= 3) {
+                grade = 'B'; gradeClass = 'grade-b';
+            } else if (score <= 11) {
+                grade = 'C'; gradeClass = 'grade-c';
+            } else if (score <= 19) {
+                grade = 'D'; gradeClass = 'grade-d';
+            } else {
+                grade = 'E'; gradeClass = 'grade-e';
+            }
+
+            document.getElementById('results').style.display = 'block';
+            document.getElementById('scoreResult').innerHTML = 
+                `<p><strong>Nutritional Score:</strong> ${score.toFixed(2)} <span style="font-size: 0.9em; color: #586069;">(Lower is better)</span></p>`;
+            document.getElementById('gradeResult').innerHTML = 
+                `<p><strong>Nutritional Grade:</strong> <span class="grade-badge ${gradeClass}">${grade}</span></p>`;
+        }
+
+        window.addEventListener('load', function() {
+            const nutritionData = [{
+                x: ['A', 'B', 'C', 'D', 'E'],
+                y: [40304, 39010, 52870, 72436, 50236],
+                type: 'bar',
+                marker: { color: ['#038141', '#85BB2F', '#FECB02', '#EE8100', '#E63E11'] }
+            }];
+            
+            Plotly.newPlot('nutritionPlot', nutritionData, {
+                title: 'Nutri-Score Grade Distribution',
+                xaxis: { title: 'Grade' },
+                yaxis: { title: 'Number of Products' },
+                height: 400
+            }, {displayModeBar: false});
+
+            const obesityData = [{
+                x: [2012, 2013, 2014, 2015, 2016, 2017],
+                y: [20.73, 21.06, 21.39, 21.72, 22.04, 22.36],
+                type: 'scatter',
+                mode: 'lines+markers',
+                marker: { size: 8, color: '#0366d6' },
+                line: { width: 2 }
+            }];
+            
+            Plotly.newPlot('obesityPlot', obesityData, {
+                title: 'Global Obesity Rate Trends',
+                xaxis: { title: 'Year' },
+                yaxis: { title: 'Average Obesity Rate (%)' },
+                height: 400
+            }, {displayModeBar: false});
+
+            const performanceData = [{
+                x: ['Linear Reg', 'Random Forest', 'Logistic Reg', 'RF Classifier'],
+                y: [0.60, 0.96, 0.58, 0.83],
+                type: 'bar',
+                marker: { color: '#0366d6' }
+            }];
+            
+            Plotly.newPlot('performancePlot', performanceData, {
+                title: 'Model Performance Comparison',
+                xaxis: { title: 'Model' },
+                yaxis: { title: 'Score (R² / Accuracy)', range: [0, 1] },
+                height: 400
+            }, {displayModeBar: false});
+        });
+    </script>
+
+</body>
+</html>
